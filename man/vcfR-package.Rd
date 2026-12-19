@@ -49,6 +49,7 @@ More documentation for vcfR can be found at the \href{https://knausb.github.io/v
 
 Authors:
 \itemize{
+  \item Brian J. Knaus \email{briank.lists@gmail.com} (\href{https://orcid.org/0000-0003-1665-4343}{ORCID})
   \item Niklaus J. Grunwald \email{grunwaln@science.oregonstate.edu} (\href{https://orcid.org/0000-0003-1656-7602}{ORCID})
 }
 

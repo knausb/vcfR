@@ -38,12 +38,18 @@ std::vector < int > gtsplit(std::string line){
 
 // ' @export
 // [[Rcpp::export(name=".gt_to_popsum")]]
-Rcpp::DataFrame gt_to_popsum(Rcpp::DataFrame var_info, Rcpp::CharacterMatrix gt) {
+Rcpp::DataFrame gt_to_popsum(Rcpp::DataFrame var_info,
+                             Rcpp::CharacterMatrix gt) {
   // Calculate popgen summaries for the sample.
-  // var_info should contain columns named 'CHROM', 'POS', 'mask' and possibly others.
+  // var_info should contain columns named 'CHROM', 'POS',
+  // 'mask' and possibly others.
   Rcpp::LogicalVector   mask = var_info["mask"];
   Rcpp::IntegerVector   nsample(mask.size());
   Rcpp::StringVector    allele_counts(mask.size());
+  Rcpp::NumericVector   Hom_exp(mask.size());
+  Rcpp::NumericVector   Hom_obs(mask.size());
+  Rcpp::NumericVector   Het_exp(mask.size());
+  Rcpp::NumericVector   Fis(mask.size());
   Rcpp::NumericVector   Hes(mask.size());
   Rcpp::NumericVector   Nes(mask.size());
   
@@ -52,6 +58,8 @@ Rcpp::DataFrame gt_to_popsum(Rcpp::DataFrame var_info, Rcpp::CharacterMatrix gt)
 //  unsigned int j = 0;
   unsigned int k = 0;
   
+  // Count the number of times each allele is observed.
+  // Report this as a comma delimited string.
   for(i=0; i < gt.nrow(); i++){
     // Iterate over variants (rows)
     if(mask[i] == TRUE){
@@ -59,6 +67,12 @@ Rcpp::DataFrame gt_to_popsum(Rcpp::DataFrame var_info, Rcpp::CharacterMatrix gt)
       // for this variant (row).
       std::vector<int> myalleles (1,0);
       for(j=0; j < gt.ncol(); j++){
+        // Manage partial genotypes.
+        std::string text = Rcpp::as<std::string>(gt(i, j));
+        if (text.find('.') != std::string::npos) {
+          //std::cout << "Period found!" << std::endl;
+          gt(i, j) = NA_STRING;
+        }
         // Iterate over samples (columns)
         if(gt(i, j) != NA_STRING){
           // Process a single genotype.
@@ -71,6 +85,12 @@ Rcpp::DataFrame gt_to_popsum(Rcpp::DataFrame var_info, Rcpp::CharacterMatrix gt)
           std::vector < std::string > gt_vector;
           std::string gt2 = as<std::string>(gt(i,j));
           vcfRCommon::gtsplit( gt2, gt_vector, unphased_as_na );
+          
+          if ( std::adjacent_find( gt_vector.begin(), gt_vector.end(), std::not_equal_to<>() ) == gt_vector.end() )
+          {
+            // std::cout << "All elements are equal each other" << std::endl;
+            Hom_obs[i] = Hom_obs[i] + 1;
+          }
           
 //          Rcout << "  gt_vector.size: " << gt_vector.size() << "\n";
 
@@ -117,23 +137,44 @@ Rcpp::DataFrame gt_to_popsum(Rcpp::DataFrame var_info, Rcpp::CharacterMatrix gt)
 //      Rcpp::Rcout << "nalleles: " << nalleles << "\n";
 //      Rcpp::Rcout << "\n";
 
-      // Stats.
+      // Summarize alleles with statistics.
       double He = 1;
       He = He - pow(double(myalleles[0])/double(nalleles), myalleles.size());
+      double Hom = 0;
+      Hom = Hom + pow(double(myalleles[0])/double(nalleles), 2);
       for(j=1; (unsigned)j < myalleles.size(); j++){
         He = He - pow(double(myalleles[j])/double(nalleles), myalleles.size());
+        Hom = Hom + pow(double(myalleles[j])/double(nalleles), 2);
       }
+      Hom_exp[i] = Hom;
+      Het_exp[i] = 1 - Hom;
       Hes[i] = He;
-      Nes[i] = 1/(1-He);
+      //Nes[i] = 1/(1-He);
+      Nes[i] = 1/(Hom);
+      // Observered heterozygosity rate.
+      Fis[i] = 1 - Hom_obs[i] / nsample[i];
+      // Observed divided by expected heterozygosity.
+      Fis[i] = Fis[i]/(1-Hom);
+      Fis[i] = 1 - Fis[i];
+//
+//Fis[i] = (1-Hom_obs[i])/(1-Hom);
+//      Fis[i] = 1 - (1-Hom_obs[i])/(1-Hom);
+//      Fis[i] = (1 - Hom) - (1 - Hom_obs[i]);
+//      Fis[i] = Fis[i] / (1 - Hom);
     } else { // Missing variant (row=NA)
       nsample[i] = NA_INTEGER;     
     }
   }
 
   return Rcpp::DataFrame::create(var_info, 
-      _["n"]=nsample, 
+//      _["n"]=nsample, 
+      _["GT_counts"]=nsample,
+      _["Hom_obs_count"]=Hom_obs,
       _["Allele_counts"]=allele_counts,
-      _["He"]=Hes,
-      _["Ne"]=Nes
+      _["Hom_exp"]=Hom_exp,
+      _["Het_exp"]=Het_exp,
+//      _["He"]=Hes,
+      _["Ne"]=Nes,
+      _["Fis"]=Fis
   );
 }

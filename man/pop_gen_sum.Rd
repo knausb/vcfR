@@ -26,12 +26,32 @@ functionality but includes calls to C++ to increase its performance.
 
 This function creates common population genetic summaries from either a chromR or vcfR object.
 The default is to return a matrix containing allele counts, He, and Ne.
+
+\strong{GT_counts} is the number of non-missing genotypes.
+Some genotypes may include a missing allele, for example "0/." or ".|0".
+These genotypes may contribute to allele counts, but cannot contribute to heterozygote or homozygote counts.
+Because genotypes with missing alleles are ambiguous in their genotypic state they are treated as missing genotypes so that they do not contribute to either allele or genotype counts.
+
+\strong{Hom_obs_counts} the number of genotypes where all alleles are identical.
+Genotypes with missing alleles are not included in this count.
+
 \strong{Allele_counts} is the a comma delimited string of counts.
-The first position is the count of reference alleles, the second positions is the count of the first alternate alleles, the third is the count of second alternate alleles, and so on.
-\strong{He} is the gene diversity, or heterozygosity, of the population.
-This is \eqn{1 - \sum x^{2}_{i}}, or the probability that two alleles sampled from the population are different, following Nei (1973).
+The first position is the count of reference alleles, the second position is the count of the first alternate allele, the third is the count of second alternate allele, and so on.
+
+\strong{Hom_exp} is the homozygosity expected based on the allele frequencies.
+This is the sum of each allele frequency squared, \eqn{\sum x^{2}_{i}}, or the probability that two alleles sampled from the population are identical, following Nei (1973).
+
+\strong{Het_exp} is the heterozygosity expected based on the allele frequencies or 1 - Hom_exp
+
 \strong{Ne} is the effective number of alleles in the population.
 This is \eqn{1/\sum x^{2}_{i}} or one minus the homozygosity, from Nei (1987) equation 8.17.
+
+\strong{Fis} is Wright's inbreeding coefficient.
+This is calculated as 1 - Het_obs/Het_exp or (Het_exp - Het_obs)/Het_obs (Nei 1987).
+
+The columns 'n' and 'He' were removed in vcfR_1_17.0.
+The column 'GT_counts' may be used instead of 'n'.
+The column 'Het_exp' may be used instead of 'He'.
 
 Nei, M., 1973. Analysis of gene diversity in subdivided populations. Proceedings of the National Academy of Sciences, 70(12), pp.3321-3323.
 
