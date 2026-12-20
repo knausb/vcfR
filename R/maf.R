@@ -17,9 +17,17 @@
 #' For example, setting element=1 would return information about the major (most common) allele.
 #' Setting element=2 returns information about the second allele.
 #' 
+#' A genotype may include a missing allele as well as a called allele.
+#' For example, the genotype "./0" consists of a missing allele and the reference allele ("0").
+#' These are sometimes referred to as "partial genotypes."
+#' These genotypes may contribute to the count or frequency of an allele, but they can not contribute to the count or frequency of homozygous genotypes because the genotype is ambiguous.
+#' Genotypes that contain at least one missing allele are treated here as a missing genotype.
+#' 
+#' 
 #' @return 
 #' a matrix of four columns.
 #' The first column is the total number of alleles, the second is the number of NA genotypes, the third is the count and fourth the frequency.
+#' 
 #' 
 #' @export
 maf <- function(x, element=2){
@@ -27,6 +35,8 @@ maf <- function(x, element=2){
   get_maf <- function(x, element=2){
     maf <- vector(mode='numeric', length=4)
     names(maf) <- c('nAllele', 'NA', 'Count', 'Frequency')
+    # Manage genotypes with missing alleles.
+    is.na(x[grep(".", x, fixed = TRUE)]) <- TRUE
     x <- unlist(strsplit(x, split="[|/]"))
     maf['NA'] <- sum( is.na(x) )
     x <- table(x, useNA = "no")

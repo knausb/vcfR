@@ -25,4 +25,10 @@ Rare alleles may be true rare alleles or the result of genotyping error.
 In an attempt to address these competing issues we sort the alleles by their frequency and the report statistics based on their position.
 For example, setting element=1 would return information about the major (most common) allele.
 Setting element=2 returns information about the second allele.
+
+A genotype may include a missing allele as well as a called allele.
+For example, the genotype "./0" consists of a missing allele and the reference allele ("0").
+These are sometimes referred to as "partial genotypes."
+These genotypes may contribute to the count or frequency of an allele, but they can not contribute to the count or frequency of homozygous genotypes because the genotype is ambiguous.
+Genotypes that contain at least one missing allele are treated here as a missing genotype.
 }
