@@ -16,6 +16,7 @@ Released on CRAN 2027-XX-XX
 The handling of heterozygosity, as reported in GitHub issue #220 was addressed.
 The columns 'n' and 'He' were removed.
 Columns 'GT_counts', 'Hom_obs_counts', 'Hom_exp', and 'Fis' were added.
+* Added zlib to `SystemRequirements` in the DESCRIPTION.
 
 
 # vcfR 1.16.0
