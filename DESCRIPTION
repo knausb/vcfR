@@ -56,5 +56,6 @@ Suggests:
     tidyr
 VignetteBuilder: knitr
 License: GPL-3
+SystemRequirements: zlib
 Encoding: UTF-8
 Config/roxygen2/version: 8.1.1
